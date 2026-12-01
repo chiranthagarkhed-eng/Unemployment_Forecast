@@ -382,7 +382,7 @@ Cut first: the RF grid (use one setting), the feature-set comparison, figures 02
 |---|---|---|---|
 | M0 Setup | ☑ | 2026-11-30 | Folders, requirements.txt, .gitignore, .env.example created by Claude (boilerplate). Python 3.13.9, Windows 11, pandas 3.1.2, scikit-learn 1.9.1. Pushed to github.com/chiranthagarkhed-eng/Unemployment_Forecast (main). .env verified not tracked. |
 | M1 Collect data | ☑ | 2026-11-30 | All 4 series: 442 rows, 1990-01 to 2026-10, 0 duplicates, 0 absent months. UNRATE range 3.4–14.8. 2025-10 is a NaN row (FRED "." value, not an absent month) in UNRATE and CPIAUCSL only; INDPRO and FEDFUNDS complete. |
-| M2 Database | ☐ | | |
+| M2 Database | ☑ | 2026-11-30 | 4 tables. 4 series + 1,768 observations; counts match CSVs; 0 FK problems; integrity ok; identical after 2nd run (upsert). Exactly 2 NULLs: UNRATE & CPIAUCSL 2025-10. Constraints tested: duplicate month, unknown series, non-1st/invalid/garbage dates, bad split, unknown run, NULL prediction all rejected; CASCADE works. Challenges hit: SQL dialect differences (SERIAL, ~, inline INDEX), CHECK passes on NULL (3-valued logic), missing commit lost data (fixed with `with conn:`). |
 | M3 SQL queries | ☐ | | |
 | Interim report submitted | ☐ | | |
 | M4 Features + tests | ☐ | | |
