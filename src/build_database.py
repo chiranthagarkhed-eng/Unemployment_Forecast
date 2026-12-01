@@ -7,16 +7,16 @@ def load_metadata(conn):
     metadata = []
     for series_id, meta_dict in SERIES.items():
         metadata.append((series_id, meta_dict['series_name'], meta_dict['frequency'], meta_dict['units'], meta_dict['seasonal_adjustment'], meta_dict['source']))
-        conn.executemany("""
-            INSERT INTO economic_series (series_id, series_name, frequency, units, seasonal_adjustment, source)
-            VALUES (?, ?, ?, ?, ?, ?)
-            ON CONFLICT(series_id) DO UPDATE SET
-                series_name=excluded.series_name,
-                frequency=excluded.frequency,
-                units=excluded.units,
-                seasonal_adjustment=excluded.seasonal_adjustment,
-                source=excluded.source
-        """, metadata)
+    conn.executemany("""
+        INSERT INTO economic_series (series_id, series_name, frequency, units, seasonal_adjustment, source)
+        VALUES (?, ?, ?, ?, ?, ?)
+        ON CONFLICT(series_id) DO UPDATE SET
+            series_name=excluded.series_name,
+            frequency=excluded.frequency,
+            units=excluded.units,
+            seasonal_adjustment=excluded.seasonal_adjustment,
+            source=excluded.source
+    """, metadata)
 
 def load_observations(conn):
     for series_id in SERIES:
