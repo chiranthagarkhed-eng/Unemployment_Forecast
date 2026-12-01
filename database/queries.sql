@@ -32,3 +32,31 @@ LEFT JOIN observations f
     ON m.observation_date = f.observation_date AND f.series_id = 'FEDFUNDS'
 ORDER BY m.observation_date;
 
+-- name: summary_stats
+SELECT series_id, COUNT(*) AS n_rows, 
+    COUNT(value) AS n_values, COUNT(*) - COUNT(value) AS n_missing, 
+    MIN(observation_date) AS first_month, MAX(observation_date) AS last_month, 
+    MIN(value) AS min_value, ROUND(AVG(value),2) AS mean_value, 
+    MAX(value) AS max_value FROM observations
+GROUP BY series_id
+ORDER BY series_id;
+
+-- name: coverage_issues
+
+SELECT series_id, observation_date, 'missing value' AS issue
+FROM observations
+WHERE value IS NULL
+
+UNION ALL
+
+SELECT series_id, observation_date, 'gap after this month' as issue
+FROM (
+    SELECT series_id, observation_date,
+        LEAD(observation_date) OVER (PARTITION BY series_id ORDER BY observation_date) AS next_date
+    FROM observations
+)
+
+WHERE next_date IS NOT NULL
+    AND next_date <> date(observation_date, '+1 month')
+ORDER BY series_id, observation_date;
+
