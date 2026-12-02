@@ -46,3 +46,6 @@ TRAIN_END = "2017-12-01"
 VALID_END = "2021-12-01"    
 RANDOM_SEED = 42
 FRED_URL = "https://api.stlouisfed.org/fred/series/observations"
+
+RECESSIONS = [("1990-07-01", "1991-03-01"), ("2001-03-01", "2001-11-01"),
+              ("2007-12-01", "2009-06-01"), ("2020-02-01", "2020-04-01")]

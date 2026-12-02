@@ -385,8 +385,8 @@ Cut first: the RF grid (use one setting), the feature-set comparison, figures 02
 | M2 Database | ☑ | 2026-11-30 | 4 tables. 4 series + 1,768 observations; counts match CSVs; 0 FK problems; integrity ok; identical after 2nd run (upsert). Exactly 2 NULLs: UNRATE & CPIAUCSL 2025-10. Constraints tested: duplicate month, unknown series, non-1st/invalid/garbage dates, bad split, unknown run, NULL prediction all rejected; CASCADE works. Challenges hit: SQL dialect differences (SERIAL, ~, inline INDEX), CHECK passes on NULL (3-valued logic), missing commit lost data (fixed with `with conn:`). |
 | M3 SQL queries | ☑ (Q1–Q5) | 2026-11-30 | db.load_queries/run_query. Q1 6 rows Jan–Jun 2020 (peak 14.8 Apr). Q2 self-join OK. Q3 monthly_panel 442 rows, unique months, 2025-10 NULL unrate/cpi only. Q4 summary_stats: 442 rows each; 1 missing UNRATE & CPIAUCSL. Q5 coverage_issues: 2 'missing value' rows (2025-10), 0 gaps; gap detection verified by deleting INDPRO 2008-03 in a throwaway copy. Q6 deferred to M7. |
 | Interim report submitted | ☐ | | |
-| M4 Features + tests | ☐ | | |
-| M5 EDA | ☐ | | |
+| M4 Features + tests | ☑ | 2026-12-01 | load_panel 442 rows, full calendar. model_dataset.csv: 422 rows, origins 1991-02 → 2026-07. 20 dropped: 13 at start (t−13 history), 3 at end (no t+3), 4 from Oct 2025 (origins 2025-07 target, 2025-11 lag1+CPI, 2025-12 lag2, 2026-02 change_3m). Hand check origin 2019-06: all 8 values match raw CSVs. tests/test_pipeline.py (written by Claude, explained): 4 pass — target, lag1, leakage, DB rejects dup/unknown series. |
+| M5 EDA | ☑ (findings pending from Chiranth) | 2026-12-01 | 01_indicators, 02_features, 03_correlations (train rows, targets ≤ 2017). Fig 03 vs future_change: unrate_change_3m +0.56, indpro_growth_yoy −0.53, fedfunds_change_12m −0.52, inflation_yoy +0.11, fedfunds_lag1 +0.11, unrate_lag1 −0.09, unrate_lag2 −0.13; lag1/lag2 corr 1.00. Cosmetic TODO: title spacing, units, fig 02 says 1990 (starts 1991-02). |
 | M6 Models | ☐ | | |
 | M7 Evaluate + run_all | ☐ | | |
 | M8 README + final report | ☐ | | |
