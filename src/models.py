@@ -3,6 +3,7 @@ from config import PROCESSED_DIR, HORIZON, RANDOM_SEED, TRAIN_END, VALID_END, RE
 from sklearn.metrics import mean_absolute_error
 from sklearn.linear_model import LinearRegression
 from sklearn.ensemble import RandomForestRegressor
+import json
 
 FEATURE_SETS = {
     'unemployment_only': ['unrate_lag1', 'unrate_lag2', 'unrate_change_3m'],
@@ -90,6 +91,34 @@ def run_test(train, valid, test, best):
         predictions[name] = pred
 
     return pd.DataFrame(results),predictions
+
+
+def save_run(conn, model_name, split, train_rows, eval_rows, pred, params):
+    cur = conn.execute(
+        '''INSERT INTO model_runs (model_name, evaluation_split, training_start, training_end,
+        test_start, test_end, forecast_horizon, parameters)
+        VALUES(?,?,?,?,?,?,?,?)
+    ''',
+    (model_name, split,
+     train_rows['target_date'].min().strftime('%Y-%m-%d'),
+     train_rows['target_date'].max().strftime('%Y-%m-%d'),
+     eval_rows['target_date'].min().strftime('%Y-%m-%d'),
+     eval_rows['target_date'].max().strftime('%Y-%m-%d'),
+     HORIZON,
+     json.dumps(params)))
+
+    run_id = cur.lastrowid
+
+    rows = [(run_id, o.strftime('%Y-%m-%d'), t.strftime('%Y-%m-%d'), float(p), float(a))
+            for o, t, p, a in zip(eval_rows['forecast_origin'], eval_rows['target_date'], pred, eval_rows['target'])]
+    conn.executemany(
+        '''INSERT INTO forecasts(run_id, forecast_origin, target_date, predicted_value, actual_value)
+        VALUES(?,?,?,?,?)
+    ''', rows)
+
+    return run_id
+
+
 
 if __name__ == '__main__':
     df = load_dataset()
