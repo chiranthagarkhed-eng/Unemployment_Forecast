@@ -4,6 +4,12 @@ from sklearn.metrics import mean_absolute_error
 from sklearn.linear_model import LinearRegression
 from sklearn.ensemble import RandomForestRegressor
 
+FEATURE_SETS = {
+    'unemployment_only': ['unrate_lag1', 'unrate_lag2', 'unrate_change_3m'],
+    'all_indicators': ['unrate_lag1', 'unrate_lag2', 'unrate_change_3m', 'inflation_yoy',
+                       'indpro_growth_yoy', 'fedfunds_lag1', 'fedfunds_change_12m'],
+}
+
 def load_dataset():
     df = pd.read_csv(PROCESSED_DIR / 'model_dataset.csv', parse_dates=['forecast_origin', 'target_date'])
     return df
@@ -35,19 +41,29 @@ def evaluate(rows, pred):
         'mae_all' : mean_absolute_error(rows['target'], pred),
         'mae_ex2020' : mean_absolute_error(rows['target'][keep], pred[keep])
     }
+def run_validation(train, valid):
+    results = []
+
+    base = evaluate(valid, valid['unrate_lag1'])
+    results.append({'model': 'baseline', 'feature_set': '-', 'params': '-', **base})
+
+    for fs_name, features in FEATURE_SETS.items():
+        lr_predict = fit_predict(LinearRegression(), train, valid, features)
+        results.append({'model': 'LinearRegression', 'feature_set': fs_name, 'params': '-', **evaluate(valid, lr_predict)})
+
+
+        for depth in [3,6,None]:
+            for leaf in [1,5]:
+                rf = RandomForestRegressor(n_estimators=500, max_depth=depth, min_samples_leaf=leaf, random_state=RANDOM_SEED)
+                rf_pred = fit_predict(rf, train, valid, features)
+                results.append({'model': 'RandomForest', 'feature_set': fs_name, 'params': f'depth={depth}, leaf={leaf}', **evaluate(valid, rf_pred)})
+
+    return pd.DataFrame(results).sort_values(['mae_ex2020', 'mae_all']).reset_index(drop=True)
+
+
 
 if __name__ == '__main__':
     df = load_dataset()
     train_df, valid, test = split_data(df)
-    for name, part in [('train', train_df), ('valid', valid), ('test', test)]:
-        print(name, len(part), part['target_date'].min().date(), part['target_date'].max().date())
-    base_pred = predict_baseline(valid)
-    ALL_FEATURES = ['unrate_lag1', 'unrate_lag2', 'unrate_change_3m', 'inflation_yoy',
-                    'indpro_growth_yoy', 'fedfunds_lag1', 'fedfunds_change_12m']
-    lr_pred = fit_predict(LinearRegression(), train_df, valid, ALL_FEATURES)
-    rf = RandomForestRegressor(n_estimators=500, max_depth=6, min_samples_leaf=5, random_state=RANDOM_SEED)
-    rf_pred = fit_predict(rf, train_df, valid, ALL_FEATURES)
-
-    print('Baseline', evaluate(valid, base_pred.loc[valid.index, 'baseline']))
-    print('LR      ', evaluate(valid, lr_pred))
-    print('RF      ', evaluate(valid, rf_pred))
+    table = run_validation(train_df, valid)
+    print(table.round(4).to_string(index=False))
