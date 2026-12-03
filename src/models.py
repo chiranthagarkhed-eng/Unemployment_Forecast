@@ -69,6 +69,28 @@ def select_best(table):
         best[name] = rows.iloc[0].to_dict()
     return best
 
+
+def run_test(train, valid, test, best):
+    full_train = pd.concat([train, valid])
+
+    results = [{'model': 'baseline', 'feature_set': '-', 'params': {},
+                **evaluate(test, test['unrate_lag1'])}]
+    predictions = {'baseline': test['unrate_lag1']}
+
+    for name, row in best.items():
+        features = FEATURE_SETS[row['feature_set']]
+        if name == 'LinearRegression':
+            model = LinearRegression(**row['params'])
+        else:
+            model = RandomForestRegressor(n_estimators=500, random_state=RANDOM_SEED,
+                                          **row['params'])
+
+        pred = fit_predict(model, full_train, test, features)
+        results.append({'model': name, 'feature_set': row['feature_set'], 'params': row['params'], **evaluate(test, pred)})
+        predictions[name] = pred
+
+    return pd.DataFrame(results),predictions
+
 if __name__ == '__main__':
     df = load_dataset()
     train_df, valid, test = split_data(df)
@@ -79,3 +101,8 @@ if __name__ == '__main__':
     best = select_best(table)
     for name,row in best.items():
         print(f'Selected {name}: {row["feature_set"]} {row["params"]} mae_ex2020={row["mae_ex2020"]:.4f}')
+
+    test_table, test_preds = run_test(train_df, valid, test, best)
+    print('\nTEST RESULTS (run once)')
+    print(test_table.round(4).to_string(index=False))
+    test_table.to_csv(REPORTS_DIR / 'test_results.csv', index=False)

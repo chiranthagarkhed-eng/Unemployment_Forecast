@@ -1,0 +1,4 @@
+model,feature_set,params,n,mae_all,mae_ex2020
+baseline,-,{},54,0.15555555555555559,0.15555555555555559
+LinearRegression,all_indicators,{},54,0.5281263080796377,0.5281263080796377
+RandomForest,all_indicators,"{'max_depth': None, 'min_samples_leaf': 5}",54,1.1415621894424623,1.1415621894424623
