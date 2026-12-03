@@ -93,6 +93,7 @@ def run_test(conn,train, valid, test, best):
                                           **row['params'])
 
         pred = fit_predict(model, full_train, test, features)
+        save_model_details(name, model, features)
         results.append({'model': name, 'feature_set': row['feature_set'], 'params': row['params'], **evaluate(test, pred)})
         predictions[name] = pred
         save_run(conn, name, 'test', full_train, test, pred, {'feature_set' : row['feature_set'], 'params' : row['params']})
@@ -125,6 +126,16 @@ def save_run(conn, model_name, split, train_rows, eval_rows, pred, params):
 
     return run_id
 
+
+def save_model_details(name, model, features):
+    if name == 'LinearRegression':
+        out = pd.DataFrame({'feature': features, 'coefficient': model.coef_})
+        out.to_csv(REPORTS_DIR / 'lr_coefficients.csv', index=False)
+    else:
+        out = pd.DataFrame({'feature': features, 'importance': model.feature_importances_}).sort_values('importance', ascending=False)
+        out.to_csv(REPORTS_DIR / 'rf_feature_importance.csv', index=False)
+    print(f'\n{name}')
+    print(out.round(4).to_string(index=False))
 
 
 if __name__ == '__main__':
