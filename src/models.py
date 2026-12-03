@@ -27,17 +27,27 @@ def fit_predict(model, train, new_rows, features):
     change_pred = model.predict(new_rows[features])
     return new_rows['unrate_lag1'] + change_pred
 
+def evaluate(rows, pred):
+    pred = pd.Series(pred, index=rows.index)
+    keep = rows['target_date'].dt.year != 2020
+    return {
+        'n': len(rows),
+        'mae_all' : mean_absolute_error(rows['target'], pred),
+        'mae_ex2020' : mean_absolute_error(rows['target'][keep], pred[keep])
+    }
+
 if __name__ == '__main__':
     df = load_dataset()
     train_df, valid, test = split_data(df)
     for name, part in [('train', train_df), ('valid', valid), ('test', test)]:
         print(name, len(part), part['target_date'].min().date(), part['target_date'].max().date())
     base_pred = predict_baseline(valid)
-    print('Baseline MAE:', round(mean_absolute_error(valid['target'], base_pred.loc[valid.index, 'baseline']), 4))
     ALL_FEATURES = ['unrate_lag1', 'unrate_lag2', 'unrate_change_3m', 'inflation_yoy',
                     'indpro_growth_yoy', 'fedfunds_lag1', 'fedfunds_change_12m']
     lr_pred = fit_predict(LinearRegression(), train_df, valid, ALL_FEATURES)
-    print('LR MAE:', round(mean_absolute_error(valid['target'], lr_pred), 4))
     rf = RandomForestRegressor(n_estimators=500, max_depth=6, min_samples_leaf=5, random_state=RANDOM_SEED)
     rf_pred = fit_predict(rf, train_df, valid, ALL_FEATURES)
-    print('RF MAE:', round(mean_absolute_error(valid['target'], rf_pred), 4))
+
+    print('Baseline', evaluate(valid, base_pred.loc[valid.index, 'baseline']))
+    print('LR      ', evaluate(valid, lr_pred))
+    print('RF      ', evaluate(valid, rf_pred))
