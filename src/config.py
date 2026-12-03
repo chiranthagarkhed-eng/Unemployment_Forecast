@@ -49,3 +49,6 @@ FRED_URL = "https://api.stlouisfed.org/fred/series/observations"
 
 RECESSIONS = [("1990-07-01", "1991-03-01"), ("2001-03-01", "2001-11-01"),
               ("2007-12-01", "2009-06-01"), ("2020-02-01", "2020-04-01")]
+
+REPORTS_DIR = ROOT / 'reports'
+

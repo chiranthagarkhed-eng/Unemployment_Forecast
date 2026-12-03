@@ -1,0 +1,16 @@
+model,feature_set,params,n,mae_all,mae_ex2020
+LinearRegression,all_indicators,{},48,1.4779896996551434,0.30081701084703943
+RandomForest,all_indicators,"{'max_depth': None, 'min_samples_leaf': 5}",48,1.441571353214102,0.3261890333733174
+RandomForest,all_indicators,"{'max_depth': 3, 'min_samples_leaf': 1}",48,1.4473570328053054,0.3286083219041787
+RandomForest,all_indicators,"{'max_depth': 6, 'min_samples_leaf': 5}",48,1.4447536367007847,0.3292734266920383
+RandomForest,all_indicators,"{'max_depth': 3, 'min_samples_leaf': 5}",48,1.45606642292149,0.3326708816797034
+RandomForest,unemployment_only,"{'max_depth': 3, 'min_samples_leaf': 5}",48,1.450634004248746,0.3365862085621102
+RandomForest,unemployment_only,"{'max_depth': 3, 'min_samples_leaf': 1}",48,1.4445057213046855,0.35357467772749024
+LinearRegression,unemployment_only,{},48,1.766263113989804,0.3601093161165483
+RandomForest,unemployment_only,"{'max_depth': 6, 'min_samples_leaf': 5}",48,1.4765393093547268,0.37654884044800124
+RandomForest,unemployment_only,"{'max_depth': None, 'min_samples_leaf': 5}",48,1.482203842999015,0.380840472546314
+RandomForest,all_indicators,"{'max_depth': None, 'min_samples_leaf': 1}",48,1.4696375,0.38627222222222235
+RandomForest,all_indicators,"{'max_depth': 6, 'min_samples_leaf': 1}",48,1.4715910033484143,0.3888744257113028
+baseline,-,{},48,1.4666666666666668,0.39444444444444443
+RandomForest,unemployment_only,"{'max_depth': 6, 'min_samples_leaf': 1}",48,1.4958050733038728,0.43224254664250894
+RandomForest,unemployment_only,"{'max_depth': None, 'min_samples_leaf': 1}",48,1.5009169444444446,0.43560407407407453
