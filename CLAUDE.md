@@ -309,9 +309,10 @@ Each task lists **Teach**, **Spec**, and **Acceptance**. Do them in order.
 |---|---|---|
 | **Mon Nov 30** | M0–M3 | **Interim report by 11:59 pm** (Canvas): a PDF + a ZIP of the code so far |
 | Tue Dec 1 | M4–M5 | features, tests, EDA figures |
-| Wed Dec 2 | M6 | models + validation results |
-| Thu Dec 3 | M7 | final test results, figures, `run_all.py` |
-| Fri Dec 4 – Sun Dec 6 | Write the final report (me) | review drafts (you) |
+| Wed Dec 2 | *(break — studying for another exam; M6 moved to Dec 3)* | |
+| Thu Dec 3 | M6 | models + validation results (MVP first: baseline + LR + one RF; then grid + feature sets if time) |
+| Fri Dec 4 | M7 | final test results, figures, `run_all.py` |
+| Sat Dec 5 – Sun Dec 6 | Write the final report (me) | review drafts (you) |
 | Mon Dec 7 | Fresh-clone run, README, proofread | |
 | **Tue Dec 8** | **Final report + code by 11:59 pm** | |
 
