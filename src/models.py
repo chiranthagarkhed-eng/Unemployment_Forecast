@@ -4,6 +4,7 @@ from sklearn.metrics import mean_absolute_error
 from sklearn.linear_model import LinearRegression
 from sklearn.ensemble import RandomForestRegressor
 import json
+from db import connect
 
 FEATURE_SETS = {
     'unemployment_only': ['unrate_lag1', 'unrate_lag2', 'unrate_change_3m'],
@@ -43,16 +44,18 @@ def evaluate(rows, pred):
         'mae_ex2020' : mean_absolute_error(rows['target'][keep], pred[keep])
     }
 
-def run_validation(train, valid):
+def run_validation(conn, train, valid):
 
     results = []
 
     base = evaluate(valid, valid['unrate_lag1'])
     results.append({'model': 'baseline', 'feature_set': '-', 'params': {}, **base})
+    save_run(conn, 'baseline', 'validation', train, valid, valid['unrate_lag1'], {'feature_set':{}, 'params' : {}})
 
     for fs_name, features in FEATURE_SETS.items():
         lr_predict = fit_predict(LinearRegression(), train, valid, features)
         results.append({'model': 'LinearRegression', 'feature_set': fs_name, 'params': {}, **evaluate(valid, lr_predict)})
+        save_run(conn, 'LinearRegression', 'validation', train, valid, lr_predict, {'feature_set' : fs_name, 'params' : {}})
 
 
         for depth in [3,6,None]:
@@ -60,6 +63,8 @@ def run_validation(train, valid):
                 rf = RandomForestRegressor(n_estimators=500, max_depth=depth, min_samples_leaf=leaf, random_state=RANDOM_SEED)
                 rf_pred = fit_predict(rf, train, valid, features)
                 results.append({'model': 'RandomForest', 'feature_set': fs_name, 'params': {'max_depth': depth, 'min_samples_leaf': leaf}, **evaluate(valid, rf_pred)})
+                save_run(conn, 'RandomForest', 'validation', train, valid, rf_pred,
+                         {'feature_set': fs_name, 'params':  {'max_depth': depth, 'min_samples_leaf': leaf}})
 
     return pd.DataFrame(results).sort_values(['mae_ex2020', 'mae_all']).reset_index(drop=True)
 
@@ -71,11 +76,12 @@ def select_best(table):
     return best
 
 
-def run_test(train, valid, test, best):
+def run_test(conn,train, valid, test, best):
     full_train = pd.concat([train, valid])
 
     results = [{'model': 'baseline', 'feature_set': '-', 'params': {},
                 **evaluate(test, test['unrate_lag1'])}]
+    save_run(conn, 'baseline', 'test', full_train, test, test['unrate_lag1'], {'feature_set':{}, 'params' : {}})
     predictions = {'baseline': test['unrate_lag1']}
 
     for name, row in best.items():
@@ -89,6 +95,7 @@ def run_test(train, valid, test, best):
         pred = fit_predict(model, full_train, test, features)
         results.append({'model': name, 'feature_set': row['feature_set'], 'params': row['params'], **evaluate(test, pred)})
         predictions[name] = pred
+        save_run(conn, name, 'test', full_train, test, pred, {'feature_set' : row['feature_set'], 'params' : row['params']})
 
     return pd.DataFrame(results),predictions
 
@@ -123,15 +130,21 @@ def save_run(conn, model_name, split, train_rows, eval_rows, pred, params):
 if __name__ == '__main__':
     df = load_dataset()
     train_df, valid, test = split_data(df)
-    table = run_validation(train_df, valid)
-    print(table.round(4).to_string(index=False))
-    table.to_csv(REPORTS_DIR / 'validation_results.csv', index=False)
 
-    best = select_best(table)
-    for name,row in best.items():
-        print(f'Selected {name}: {row["feature_set"]} {row["params"]} mae_ex2020={row["mae_ex2020"]:.4f}')
 
-    test_table, test_preds = run_test(train_df, valid, test, best)
-    print('\nTEST RESULTS (run once)')
-    print(test_table.round(4).to_string(index=False))
-    test_table.to_csv(REPORTS_DIR / 'test_results.csv', index=False)
+    conn = connect()
+    with conn:
+        conn.execute('DELETE FROM model_runs')
+        table = run_validation(conn,train_df, valid)
+        print(table.round(4).to_string(index=False))
+        table.to_csv(REPORTS_DIR / 'validation_results.csv', index=False)
+
+        best = select_best(table)
+        for name,row in best.items():
+            print(f'Selected {name}: {row["feature_set"]} {row["params"]} mae_ex2020={row["mae_ex2020"]:.4f}')
+
+        test_table, test_preds = run_test(conn, train_df, valid, test, best)
+        print('\nTEST RESULTS (run once)')
+        print(test_table.round(4).to_string(index=False))
+        test_table.to_csv(REPORTS_DIR / 'test_results.csv', index=False)
+    conn.close()
