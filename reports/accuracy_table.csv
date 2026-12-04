@@ -1,0 +1,19 @@
+run_id,model_name,evaluation_split,parameters,n,mae,mse,rmse
+16,baseline,test,"{""feature_set"": {}, ""params"": {}}",54,0.15555555555555564,0.04407407407407409,0.20993826252990208
+17,LinearRegression,test,"{""feature_set"": ""all_indicators"", ""params"": {}}",54,0.5281263080796377,0.43808831773190743,0.6618824047607758
+18,RandomForest,test,"{""feature_set"": ""all_indicators"", ""params"": {""max_depth"": null, ""min_samples_leaf"": 5}}",54,1.1415621894424623,3.43758812685636,1.8540733876673705
+15,RandomForest,validation,"{""feature_set"": ""all_indicators"", ""params"": {""max_depth"": null, ""min_samples_leaf"": 5}}",48,1.441571353214102,8.953494983326983,2.9922391253586307
+3,RandomForest,validation,"{""feature_set"": ""unemployment_only"", ""params"": {""max_depth"": 3, ""min_samples_leaf"": 1}}",48,1.4445057213046855,8.879032372178651,2.9797705234092526
+13,RandomForest,validation,"{""feature_set"": ""all_indicators"", ""params"": {""max_depth"": 6, ""min_samples_leaf"": 5}}",48,1.4447536367007847,8.974379570916428,2.995726885234438
+10,RandomForest,validation,"{""feature_set"": ""all_indicators"", ""params"": {""max_depth"": 3, ""min_samples_leaf"": 1}}",48,1.4473570328053054,9.05508966135478,3.00916760273581
+4,RandomForest,validation,"{""feature_set"": ""unemployment_only"", ""params"": {""max_depth"": 3, ""min_samples_leaf"": 5}}",48,1.450634004248746,9.116300280058422,3.0193211621254243
+11,RandomForest,validation,"{""feature_set"": ""all_indicators"", ""params"": {""max_depth"": 3, ""min_samples_leaf"": 5}}",48,1.45606642292149,9.126783867204518,3.021056746769997
+1,baseline,validation,"{""feature_set"": {}, ""params"": {}}",48,1.4666666666666668,8.79875,2.966268699898915
+14,RandomForest,validation,"{""feature_set"": ""all_indicators"", ""params"": {""max_depth"": null, ""min_samples_leaf"": 1}}",48,1.4696375000000002,8.686885067499999,2.9473522130040717
+12,RandomForest,validation,"{""feature_set"": ""all_indicators"", ""params"": {""max_depth"": 6, ""min_samples_leaf"": 1}}",48,1.4715910033484143,8.711328208356823,2.951495927213321
+6,RandomForest,validation,"{""feature_set"": ""unemployment_only"", ""params"": {""max_depth"": 6, ""min_samples_leaf"": 5}}",48,1.4765393093547268,9.00880005892903,3.001466318140024
+9,LinearRegression,validation,"{""feature_set"": ""all_indicators"", ""params"": {}}",48,1.4779896996551434,9.910111386782393,3.148032939278494
+8,RandomForest,validation,"{""feature_set"": ""unemployment_only"", ""params"": {""max_depth"": null, ""min_samples_leaf"": 5}}",48,1.482203842999015,9.024748721438579,3.004121955154048
+5,RandomForest,validation,"{""feature_set"": ""unemployment_only"", ""params"": {""max_depth"": 6, ""min_samples_leaf"": 1}}",48,1.4958050733038728,8.650874053363957,2.9412368237467645
+7,RandomForest,validation,"{""feature_set"": ""unemployment_only"", ""params"": {""max_depth"": null, ""min_samples_leaf"": 1}}",48,1.5009169444444446,8.668261457168517,2.9441911380154173
+2,LinearRegression,validation,"{""feature_set"": ""unemployment_only"", ""params"": {}}",48,1.7662631139898044,15.392783915981857,3.9233638521021548
