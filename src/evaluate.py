@@ -87,7 +87,8 @@ def plot_rf_importance():
     fig.tight_layout()
     plt.savefig(FIGURES_DIR / '07_rf_feature_importance.png', dpi=150)
     plt.close(fig)
-if __name__ == '__main__':
+
+def main():
     conn = connect()
     acc = accuracy_table(conn)
     test_acc = acc[acc['evaluation_split'] == 'test']
@@ -102,5 +103,7 @@ if __name__ == '__main__':
     plot_errors_over_time(conn)
     plot_rf_importance()
     conn.close()
+if __name__ == '__main__':
+    main()
 
 

@@ -138,10 +138,9 @@ def save_model_details(name, model, features):
     print(out.round(4).to_string(index=False))
 
 
-if __name__ == '__main__':
+def main():
     df = load_dataset()
     train_df, valid, test = split_data(df)
-
 
     conn = connect()
     with conn:
@@ -159,3 +158,6 @@ if __name__ == '__main__':
         print(test_table.round(4).to_string(index=False))
         test_table.to_csv(REPORTS_DIR / 'test_results.csv', index=False)
     conn.close()
+
+if __name__ == '__main__':
+    main()

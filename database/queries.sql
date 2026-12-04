@@ -60,3 +60,35 @@ WHERE next_date IS NOT NULL
     AND next_date <> date(observation_date, '+1 month')
 ORDER BY series_id, observation_date;
 
+-- name: forecast_accuracy
+
+SELECT r.run_id, r.model_name, r.evaluation_split, r.parameters, 
+       COUNT(*) as n, 
+       AVG(ABS(f.actual_value - f.predicted_value)) as mae, 
+       AVG((f.actual_value - f.predicted_value) * (f.actual_value - f.predicted_value)) as mse
+       FROM model_runs AS r
+       JOIN forecasts AS f ON r.run_id = f.run_id
+       GROUP BY r.run_id
+       ORDER BY r.evaluation_split, mae;
+
+
+-- name: forecast_vs_actual
+
+SELECT r.model_name, f.forecast_origin, f.target_date, f.predicted_value, f.actual_value, 
+       f.predicted_value - f.actual_value AS error
+FROM model_runs AS r
+JOIN forecasts AS f on r.run_id = f.run_id
+WHERE r.evaluation_split = :split
+ORDER BY r.model_name, f.target_date;
+
+
+-- name: accuracy_by_year
+SELECT r.model_name, strftime('%Y', f.target_date) AS year, 
+       COUNT(*) as n, 
+       AVG(ABS(f.actual_value - f.predicted_value)) as mae, 
+       AVG((f.actual_value - f.predicted_value) * (f.actual_value - f.predicted_value)) as mse
+FROM model_runs AS r
+JOIN forecasts AS f on r.run_id = f.run_id
+WHERE r.evaluation_split = :split
+GROUP BY r.model_name, year
+ORDER BY year, r.model_name;
