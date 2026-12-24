@@ -9,7 +9,7 @@ def load_panel(conn):
     df = df.set_index('observation_date')
     date_range = pd.date_range(start=df.index.min(), end=df.index.max(), freq='MS')
     df = df.reindex(date_range)
-    return df
+    return df   
 
 def build_features(panel):
     u,cpi,ip,ff = panel['unrate'], panel['cpi'], panel['indpro'], panel['fedfunds']

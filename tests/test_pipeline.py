@@ -1,9 +1,3 @@
-"""Tests for the unemployment forecasting pipeline.
-
-
-The feature tests use a small FAKE panel (made-up numbers), not real FRED data,
-so they are fast, need no internet or database, and have answers we know in advance.
-"""
 import sqlite3
 import sys
 from pathlib import Path
@@ -11,22 +5,20 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-# Our modules live in src/ and import each other as "from config import ...",
-# so src/ must be on Python's search path before we import them.
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-import db  # noqa: E402
-from config import HORIZON  # noqa: E402
-from features import build_features  # noqa: E402
+import db  
+from config import HORIZON
+from features import build_features
 
 FEATURE_COLS = [
     "unrate_lag1", "unrate_lag2", "unrate_change_3m", "inflation_yoy",
     "indpro_growth_yoy", "fedfunds_lag1", "fedfunds_change_12m",
 ]
 
-
+#a fake panel of data for testing, with a known pattern that makes it easy to check the features.
 def make_fake_panel(n_months=30):
-    """A panel shaped exactly like load_panel()'s output, with simple, distinct values."""
     dates = pd.date_range("2000-01-01", periods=n_months, freq="MS")
     i = pd.Series(range(n_months), index=dates, dtype=float)
     return pd.DataFrame({
@@ -36,7 +28,7 @@ def make_fake_panel(n_months=30):
         "fedfunds": 1.0 + 0.05 * i,
     })
 
-
+#basically checking if the target is right
 def test_target_is_unrate_3_months_ahead():
     panel = make_fake_panel()
     features = build_features(panel)
@@ -49,7 +41,7 @@ def test_target_is_unrate_3_months_ahead():
             # Past the end of the data, the target must be missing (not invented).
             assert pd.isna(features.loc[origin, "target"])
 
-
+#is the last  month really the previous month of the panel?
 def test_lag1_is_previous_month():
     panel = make_fake_panel()
     features = build_features(panel)
@@ -57,29 +49,22 @@ def test_lag1_is_previous_month():
         previous_month = origin - pd.DateOffset(months=1)
         assert features.loc[origin, "unrate_lag1"] == panel.loc[previous_month, "unrate"]
 
-
+#basically it replaces every value past the current month you are on with 999 and if any feature captures the future data then there is leakage
 def test_no_future_leakage():
-    """Changing data from month t onward must not change any feature at origins <= t.
-
-    If it did, some feature secretly uses data dated t or later (look-ahead leakage).
-    """
     panel = make_fake_panel()
     t = panel.index[20]
 
     tampered = panel.copy()
-    tampered.loc[t:, :] = 999.0          # wreck every value from month t onward
+    tampered.loc[t:, :] = 999.0        
 
     original = build_features(panel)
     after = build_features(tampered)
 
-    # Features at every origin up to and including t must be identical.
     pd.testing.assert_frame_equal(original.loc[:t, FEATURE_COLS], after.loc[:t, FEATURE_COLS])
 
-    # Sanity check that the tampering really happened: the target (which is
-    # SUPPOSED to look ahead) should change at origin t.
     assert original.loc[t, "target"] != after.loc[t, "target"]
 
-
+#does the database constrains hold?
 def test_db_rejects_bad_rows():
     conn = db.connect(":memory:")       # throwaway database, never touches forecast.db
     db.create_schema(conn)
